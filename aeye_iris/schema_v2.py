@@ -268,7 +268,9 @@ def project_eye(eye: EyeObservation, *, scope: str | None = None) -> tuple[dict,
                         if eye.segmentation else {"status": "not_evaluated"})
     color = data.get("color")
     if color is None:
-        color = {"status": "evaluated", **eye.color.model_dump()} if eye.color else {"status": "unassessable"}
+        color = {"status": "evaluated" if eye.color else "unassessable"}
+    if eye.color is not None:
+        color = {**color, **eye.color.model_dump()}
     quality = {**eye.quality.model_dump(), "evaluated_steps": data.get("quality_steps", [])}
     def stage(name, output):
         return {**output, "methods": {"selected": methods.get(name, {}), **comparisons.get(name, {})}}

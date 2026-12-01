@@ -103,11 +103,14 @@ def test_reviewed_candidates_keep_their_individual_decisions(photos):
     candidates = [m for m in scan.eyes[0].markings if m.region_id]
     candidates[0].review_status = "confirmed"
     candidates[1].review_status = "rejected"
+    scan.eyes[0].color.review_status = "corrected"
     result = json.loads(serialize(scan))
     summary = result["selected_results"]["left_eye"]
     decisions = {c["review_status"] for group in summary["markings"].values() for c in group["candidates"]}
     assert {"confirmed", "rejected"} <= decisions
     assert summary["review_status"] in ("mixed", "partially_reviewed")
+    assert summary["color"]["review_status"] == "corrected"
+    assert result["detailed_analysis"]["left_eye"]["color"]["review_status"] == "corrected"
 
 
 def test_geometry_review_and_failed_segmentation(photos):
