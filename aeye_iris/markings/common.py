@@ -7,6 +7,7 @@ health classification; see docs in each module.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cached_property
 
 import cv2
 import numpy as np
@@ -22,36 +23,71 @@ class Candidate:
     score: float
     attrs: dict = field(default_factory=dict)
 
-    @property
-    def bbox(self) -> list[int]:
-        ys, xs = np.nonzero(self.mask)
-        return [int(ys.min()), int(xs.min()), int(ys.max()), int(xs.max())]
+    @cached_property
+    def angular_bounds(self) -> tuple[int, int, int]:
+        return angular_bounds(self.mask)
 
-    @property
+    @cached_property
+    def bbox(self) -> list[int]:
+        rows = np.flatnonzero(self.mask.any(axis=1))
+        start, end, _ = self.angular_bounds
+        return [int(rows[0]), start, int(rows[-1]), end]
+
+    @cached_property
     def centroid(self) -> tuple[float, float]:
         ys, xs = np.nonzero(self.mask)
         # circular mean for theta
         n_t = self.mask.shape[1]
         ang = xs / n_t * 2 * np.pi
-        c = np.arctan2(np.sin(ang).mean(), np.cos(ang).mean()) % (2 * np.pi)
-        return float(ys.mean()), float(c / (2 * np.pi) * n_t)
+        sn, cs = np.sin(ang).mean(), np.cos(ang).mean()
+        if np.hypot(sn, cs) < 1e-12:
+            start, _, extent = self.angular_bounds
+            col = (start + (extent - 1) / 2) % n_t
+        else:
+            col = (np.arctan2(sn, cs) * n_t / (2 * np.pi)) % n_t
+        return float(ys.mean()), float(col % n_t)
+
+
+def angular_bounds(mask: np.ndarray) -> tuple[int, int, int]:
+    """Shortest enclosing inclusive arc. A wrapped arc has start > end."""
+    width = mask.shape[1]
+    columns = np.flatnonzero(mask.any(axis=0))
+    if len(columns) == width:
+        return 0, width - 1, width
+    gaps = np.diff(columns, append=columns[0] + width)
+    cut = int(gaps.argmax())
+    return int(columns[(cut + 1) % len(columns)]), int(columns[cut]), width - int(gaps[cut]) + 1
 
 
 def polar_lab(norm: NormalizedIris) -> np.ndarray:
+    cache = norm._lab_cache
+    if cache is not None and cache[0] is norm.image:
+        return cache[1]
     lab = cv2.cvtColor(norm.image, cv2.COLOR_BGR2LAB).astype(np.float32)
     lab[..., 0] *= 100 / 255
     lab[..., 1:] -= 128
+    norm._lab_cache = (norm.image, lab)
     return lab
 
 
 def wrap_pad(a: np.ndarray, p: int) -> np.ndarray:
     """Pad along theta (axis 1) circularly and along r (axis 0) by reflection."""
-    a = np.concatenate([a[:, -p:], a, a[:, :p]], axis=1)
-    return np.pad(a, ((p, p), (0, 0)) + ((0, 0),) * (a.ndim - 2), mode="reflect")
+    extra = ((0, 0),) * (a.ndim - 2)
+    a = np.pad(a, ((0, 0), (p, p)) + extra, mode="wrap")
+    return np.pad(a, ((p, p), (0, 0)) + extra, mode="reflect")
 
 
 def unpad(a: np.ndarray, p: int) -> np.ndarray:
-    return a[p:-p, p:-p]
+    return a[p:-p, p:-p] if p else a
+
+
+def polar_morphology(mask: np.ndarray, op: int, kernel: np.ndarray) -> np.ndarray:
+    """Apply the existing radial border rule and a periodic angular border."""
+    pad = 2 * (kernel.shape[1] // 2)
+    if not pad:
+        return cv2.morphologyEx(mask, op, kernel)
+    padded = np.pad(mask, ((0, 0), (pad, pad)), mode="wrap")
+    return cv2.morphologyEx(padded, op, kernel)[:, pad:-pad]
 
 
 def masked_background(x: np.ndarray, valid: np.ndarray, size: tuple[int, int]) -> np.ndarray:
@@ -80,24 +116,33 @@ def components(mask: np.ndarray, valid: np.ndarray, min_area: int, max_area: int
                kind: str, score_map: np.ndarray, extra=None) -> list[Candidate]:
     """Connected components -> candidates; merges components across the 0/360 seam."""
     m = (mask & valid).astype(np.uint8)
-    n_t = m.shape[1]
-    # seam handling: tile twice, label, keep components that start in the first copy
-    tiled = np.concatenate([m, m], axis=1)
-    n, lbl, stats, _ = cv2.connectedComponentsWithStats(tiled, connectivity=8)
-    out, seen = [], set()
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+    parents = list(range(n))
+
+    def root(i):
+        while parents[i] != i:
+            parents[i] = parents[parents[i]]
+            i = parents[i]
+        return i
+
+    # Join the two borders, including diagonal neighbours for 8-connectivity.
+    height = m.shape[0]
+    for row in np.flatnonzero(m[:, 0]):
+        left = int(labels[row, 0])
+        for right in labels[max(0, row - 1):min(height, row + 2), -1]:
+            if right:
+                a, b = root(left), root(int(right))
+                parents[max(a, b)] = min(a, b)
+
+    groups = {}
     for i in range(1, n):
-        x0 = stats[i, cv2.CC_STAT_LEFT]
-        if x0 >= n_t:
-            continue
-        area = stats[i, cv2.CC_STAT_AREA]
+        groups.setdefault(root(i), []).append(i)
+    out = []
+    for group in groups.values():
+        area = sum(int(stats[i, cv2.CC_STAT_AREA]) for i in group)
         if area < min_area or area > max_area:
             continue
-        comp = lbl == i
-        cm = comp[:, :n_t] | comp[:, n_t:]
-        key = cm.tobytes()
-        if key in seen:
-            continue
-        seen.add(key)
+        cm = labels == group[0] if len(group) == 1 else np.isin(labels, group)
         sc = float(score_map[cm].mean())
         attrs = extra(cm) if extra else {}
         out.append(Candidate(kind, cm, sc, attrs))
@@ -105,8 +150,8 @@ def components(mask: np.ndarray, valid: np.ndarray, min_area: int, max_area: int
 
 
 def shape_attrs(cm: np.ndarray) -> dict:
-    ys, xs = np.nonzero(cm)
+    ys = np.flatnonzero(cm.any(axis=1))
     h = ys.max() - ys.min() + 1
-    w = xs.max() - xs.min() + 1
+    _, _, w = angular_bounds(cm)
     return {"area_px": int(cm.sum()), "radial_extent": int(h), "angular_extent": int(w),
             "elongation_radial": float(h / max(w, 1))}

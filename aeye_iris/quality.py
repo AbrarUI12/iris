@@ -58,6 +58,8 @@ def blockiness(gray: np.ndarray) -> float:
     """JPEG artefact score: mean |horizontal+vertical| step across 8x8 block boundaries
     divided by the mean step elsewhere (~1.0 for clean images, >1 for blocky ones).
     Must be computed at ORIGINAL resolution (resizing destroys the 8-px grid)."""
+    if min(gray.shape) < 2:
+        return float("nan")
     g = gray.astype(np.float32)
     dx = np.abs(np.diff(g, axis=1))
     dy = np.abs(np.diff(g, axis=0))
@@ -116,9 +118,10 @@ def iris_metrics(bgr: np.ndarray, seg: SegResult) -> dict[str, float]:
     }
 
 
-def precheck(bgr: np.ndarray, t: QualityThresholds = QualityThresholds()) -> QualityOut:
+def precheck(bgr: np.ndarray, t: QualityThresholds = QualityThresholds(), *,
+             metrics: dict[str, float] | None = None) -> QualityOut:
     """Fast pre-segmentation gate (the SRS '< 2 s' quality check)."""
-    m = image_metrics(bgr)
+    m = image_metrics(bgr) if metrics is None else metrics
     reasons = []
     if m["focus_lap_global"] < t.min_focus_global:
         reasons.append("blurred: hold the phone steady and tap to focus on the eye")
@@ -127,7 +130,8 @@ def precheck(bgr: np.ndarray, t: QualityThresholds = QualityThresholds()) -> Qua
     if m["mean_l"] > t.max_mean_l or m["clip_high"] > t.max_clip_high:
         reasons.append("overexposed: avoid direct flash / bright light into the eye")
     status = "retake" if reasons else "accepted"
-    return QualityOut(status=status, reasons=reasons, metrics={k: round(v, 4) for k, v in m.items()})
+    return QualityOut(status=status, reasons=reasons, metrics={k: round(v, 4) for k, v in m.items()},
+                      color_assessable=not reasons, fine_markings_assessable=not reasons)
 
 
 MODEL_FEATS = ["focus_lap_global", "tenengrad_global", "mean_l", "clip_high", "clip_low", "glare_global",
@@ -183,12 +187,13 @@ class QualityModel:
 
 
 def assess(bgr: np.ndarray, seg: SegResult, t: QualityThresholds = QualityThresholds(),
-           model: "QualityModel | None" = None) -> QualityOut:
+           model: "QualityModel | None" = None, *, pre: QualityOut | None = None,
+           local_metrics: dict[str, float] | None = None) -> QualityOut:
     """Rule gate (explainable). With `model`, the learned score decides retake vs accept
     (better recall incl. JPEG, threshold set for ~10% false retakes on validation); the
     rule reasons are still reported, and a reason is derived from the top contributing
     feature when only the model fires."""
-    q = _assess_rules(bgr, seg, t)
+    q = _assess_rules(bgr, seg, t, pre=pre, local_metrics=local_metrics)
     if model is None or not seg.ok:
         return q
     p, worst = model.score(q.metrics)
@@ -204,11 +209,20 @@ def assess(bgr: np.ndarray, seg: SegResult, t: QualityThresholds = QualityThresh
     return q
 
 
-def _assess_rules(bgr: np.ndarray, seg: SegResult, t: QualityThresholds = QualityThresholds()) -> QualityOut:
-    pre = precheck(bgr, t)
+def unusual_geometry(metrics: dict[str, float], t: QualityThresholds) -> bool:
+    lo, hi = t.pupil_ratio_range
+    return bool(metrics.get("seg_ok") and (
+        not lo <= metrics["pupil_ratio"] <= hi
+        or metrics["concentricity"] > 0.3 or metrics["iris_in_frame"] < 1
+    ))
+
+
+def _assess_rules(bgr: np.ndarray, seg: SegResult, t: QualityThresholds = QualityThresholds(), *,
+                  pre: QualityOut | None = None, local_metrics: dict[str, float] | None = None) -> QualityOut:
+    pre = precheck(bgr, t) if pre is None else pre
     m = dict(pre.metrics)
     reasons = list(pre.reasons)
-    im = iris_metrics(bgr, seg)
+    im = iris_metrics(bgr, seg) if local_metrics is None else local_metrics
     m.update({k: round(v, 4) for k, v in im.items()})
     if not seg.ok:
         reasons.append("iris not found: centre one open eye in the frame, looking at the camera")
@@ -222,8 +236,7 @@ def _assess_rules(bgr: np.ndarray, seg: SegResult, t: QualityThresholds = Qualit
         reasons.append("reflections cover the iris: change the light angle")
     if im["focus_lap_iris"] < t.min_focus_lap:
         reasons.append("iris out of focus")
-    lo, hi = t.pupil_ratio_range
-    review = not (lo <= im["pupil_ratio"] <= hi) or im["concentricity"] > 0.3 or im["iris_in_frame"] < 1
+    review = unusual_geometry(im, t)
     color_ok = not reasons
     fine_ok = (color_ok and im["iris_radius_px"] >= t.min_iris_radius_fine
                and im["visible_frac"] >= t.min_visible_fine and im["focus_lap_iris"] >= t.min_focus_fine)

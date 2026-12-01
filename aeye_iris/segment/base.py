@@ -34,6 +34,12 @@ def build(name: str, **kw) -> Segmenter:
     return REGISTRY[name](**kw)
 
 
+def run_segmenter(segmenter, image: np.ndarray, cache: dict | None = None) -> SegResult:
+    if cache is not None and hasattr(segmenter, "run_cached"):
+        return segmenter.run_cached(image, cache)
+    return segmenter(image)
+
+
 # ----------------------------------------------------------------------------- polar
 def circular_profiles(img: np.ndarray, centers: np.ndarray, radii: np.ndarray,
                       angles: np.ndarray) -> np.ndarray:

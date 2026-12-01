@@ -1,0 +1,1124 @@
+{
+  "$defs": {
+    "AnalysisWarning": {
+      "properties": {
+        "eye_side": {
+          "anyOf": [
+            {
+              "enum": [
+                "left",
+                "right"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Eye Side"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "eye_side",
+        "code",
+        "message"
+      ],
+      "title": "AnalysisWarning",
+      "type": "object"
+    },
+    "CandidateLink": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sector"
+        },
+        "ring": {
+          "anyOf": [
+            {
+              "enum": [
+                "inner",
+                "middle",
+                "outer"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ring"
+        },
+        "review_status": {
+          "title": "Review Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sector",
+        "ring",
+        "review_status"
+      ],
+      "title": "CandidateLink",
+      "type": "object"
+    },
+    "CollaretteSummary": {
+      "properties": {
+        "status": {
+          "enum": [
+            "present_candidate",
+            "not_detected_in_assessable_image",
+            "unassessable",
+            "not_evaluated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "candidate_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Candidate Count"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/CandidateLink"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "radius_fraction": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Radius Fraction"
+        }
+      },
+      "required": [
+        "status",
+        "candidate_count",
+        "candidates"
+      ],
+      "title": "CollaretteSummary",
+      "type": "object"
+    },
+    "ColorSummary": {
+      "properties": {
+        "category": {
+          "enum": [
+            "blue",
+            "brown",
+            "green_mixed",
+            "uncertain"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "review_status": {
+          "title": "Review Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "confidence",
+        "review_status"
+      ],
+      "title": "ColorSummary",
+      "type": "object"
+    },
+    "DetailedAnalysis": {
+      "properties": {
+        "left_eye": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DetailedEye"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right_eye": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DetailedEye"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "left_eye",
+        "right_eye"
+      ],
+      "title": "DetailedAnalysis",
+      "type": "object"
+    },
+    "DetailedCandidate": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sector"
+        },
+        "ring": {
+          "anyOf": [
+            {
+              "enum": [
+                "inner",
+                "middle",
+                "outer"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ring"
+        },
+        "review_status": {
+          "title": "Review Status",
+          "type": "string"
+        },
+        "region_id": {
+          "title": "Region Id",
+          "type": "string"
+        },
+        "marking_type": {
+          "title": "Marking Type",
+          "type": "string"
+        },
+        "status": {
+          "const": "present_candidate",
+          "title": "Status",
+          "type": "string"
+        },
+        "polar_bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Polar Bbox"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "method_version": {
+          "title": "Method Version",
+          "type": "string"
+        },
+        "wraps_angular_seam": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wraps Angular Seam"
+        },
+        "full_circle": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Full Circle"
+        },
+        "overlay": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Overlay"
+        },
+        "reliability": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reliability"
+        }
+      },
+      "required": [
+        "id",
+        "sector",
+        "ring",
+        "review_status",
+        "region_id",
+        "marking_type",
+        "status",
+        "polar_bbox",
+        "score",
+        "attributes",
+        "method_version",
+        "wraps_angular_seam",
+        "full_circle",
+        "overlay",
+        "reliability"
+      ],
+      "title": "DetailedCandidate",
+      "type": "object"
+    },
+    "DetailedEye": {
+      "properties": {
+        "image_id": {
+          "title": "Image Id",
+          "type": "string"
+        },
+        "eye_side": {
+          "enum": [
+            "left",
+            "right"
+          ],
+          "title": "Eye Side",
+          "type": "string"
+        },
+        "input_resolution": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Input Resolution"
+        },
+        "quality": {
+          "additionalProperties": true,
+          "title": "Quality",
+          "type": "object"
+        },
+        "segmentation": {
+          "additionalProperties": true,
+          "title": "Segmentation",
+          "type": "object"
+        },
+        "normalization": {
+          "additionalProperties": true,
+          "title": "Normalization",
+          "type": "object"
+        },
+        "color": {
+          "additionalProperties": true,
+          "title": "Color",
+          "type": "object"
+        },
+        "markings": {
+          "$ref": "#/$defs/DetailedMarkings"
+        },
+        "diagnostics": {
+          "additionalProperties": true,
+          "title": "Diagnostics",
+          "type": "object"
+        },
+        "end_to_end": {
+          "additionalProperties": {
+            "$ref": "#/$defs/MethodDetails"
+          },
+          "title": "End To End",
+          "type": "object"
+        }
+      },
+      "required": [
+        "image_id",
+        "eye_side",
+        "input_resolution",
+        "quality",
+        "segmentation",
+        "normalization",
+        "color",
+        "markings",
+        "diagnostics",
+        "end_to_end"
+      ],
+      "title": "DetailedEye",
+      "type": "object"
+    },
+    "DetailedMarkings": {
+      "properties": {
+        "dark_pigmentation": {
+          "$ref": "#/$defs/MarkingDetails"
+        },
+        "white_marking": {
+          "$ref": "#/$defs/MarkingDetails"
+        },
+        "lacuna": {
+          "$ref": "#/$defs/MarkingDetails"
+        },
+        "contraction_furrow": {
+          "$ref": "#/$defs/MarkingDetails"
+        },
+        "collarette": {
+          "$ref": "#/$defs/MarkingDetails"
+        },
+        "fibre_type": {
+          "$ref": "#/$defs/MarkingDetails"
+        }
+      },
+      "required": [
+        "dark_pigmentation",
+        "white_marking",
+        "lacuna",
+        "contraction_furrow",
+        "collarette",
+        "fibre_type"
+      ],
+      "title": "DetailedMarkings",
+      "type": "object"
+    },
+    "EyeSummary": {
+      "properties": {
+        "quality": {
+          "enum": [
+            "accepted",
+            "retake",
+            "review"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "quality_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Reasons",
+          "type": "array"
+        },
+        "color_assessable": {
+          "title": "Color Assessable",
+          "type": "boolean"
+        },
+        "fine_markings_assessable": {
+          "title": "Fine Markings Assessable",
+          "type": "boolean"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColorSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "segmentation_method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Segmentation Method"
+        },
+        "unusual_geometry": {
+          "title": "Unusual Geometry",
+          "type": "boolean"
+        },
+        "reliability": {
+          "enum": [
+            "provisional",
+            "unassessable",
+            "assessable"
+          ],
+          "title": "Reliability",
+          "type": "string"
+        },
+        "markings": {
+          "$ref": "#/$defs/MarkingSummaries"
+        },
+        "review_status": {
+          "title": "Review Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "quality",
+        "quality_reasons",
+        "color_assessable",
+        "fine_markings_assessable",
+        "color",
+        "segmentation_method",
+        "unusual_geometry",
+        "reliability",
+        "markings",
+        "review_status"
+      ],
+      "title": "EyeSummary",
+      "type": "object"
+    },
+    "FibreSummary": {
+      "properties": {
+        "status": {
+          "enum": [
+            "present_candidate",
+            "not_detected_in_assessable_image",
+            "unassessable",
+            "not_evaluated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "candidate_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Candidate Count"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/CandidateLink"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "status",
+        "candidate_count",
+        "candidates"
+      ],
+      "title": "FibreSummary",
+      "type": "object"
+    },
+    "MarkingDetails": {
+      "properties": {
+        "status": {
+          "enum": [
+            "present_candidate",
+            "not_detected_in_assessable_image",
+            "unassessable",
+            "not_evaluated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "selected_method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected Method"
+        },
+        "selected_candidate_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Selected Candidate Ids",
+          "type": "array"
+        },
+        "methods": {
+          "additionalProperties": {
+            "$ref": "#/$defs/MarkingMethodDetails"
+          },
+          "title": "Methods",
+          "type": "object"
+        }
+      },
+      "required": [
+        "status",
+        "selected_method",
+        "selected_candidate_ids",
+        "methods"
+      ],
+      "title": "MarkingDetails",
+      "type": "object"
+    },
+    "MarkingMethodDetails": {
+      "properties": {
+        "selected": {
+          "default": true,
+          "title": "Selected",
+          "type": "boolean"
+        },
+        "status": {
+          "default": "not_evaluated",
+          "enum": [
+            "evaluated",
+            "failed",
+            "error",
+            "not_evaluated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "algorithm": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Algorithm"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Parameters",
+          "type": "object"
+        },
+        "preprocessing": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Preprocessing",
+          "type": "object"
+        },
+        "input_resolution": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Resolution"
+        },
+        "dependencies": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Dependencies",
+          "type": "object"
+        },
+        "runtime_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runtime Ms"
+        },
+        "candidate_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Candidate Count"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarkingResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "title": "MarkingMethodDetails",
+      "type": "object"
+    },
+    "MarkingResult": {
+      "properties": {
+        "result_status": {
+          "enum": [
+            "present_candidate",
+            "not_detected_in_assessable_image",
+            "unassessable",
+            "not_evaluated"
+          ],
+          "title": "Result Status",
+          "type": "string"
+        },
+        "candidate_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Candidate Count"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/DetailedCandidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "result_status",
+        "candidate_count",
+        "candidates"
+      ],
+      "title": "MarkingResult",
+      "type": "object"
+    },
+    "MarkingSummaries": {
+      "properties": {
+        "dark_pigmentation": {
+          "$ref": "#/$defs/MarkingSummary"
+        },
+        "white_marking": {
+          "$ref": "#/$defs/MarkingSummary"
+        },
+        "lacuna": {
+          "$ref": "#/$defs/MarkingSummary"
+        },
+        "contraction_furrow": {
+          "$ref": "#/$defs/MarkingSummary"
+        },
+        "collarette": {
+          "$ref": "#/$defs/CollaretteSummary"
+        },
+        "fibre_type": {
+          "$ref": "#/$defs/FibreSummary"
+        }
+      },
+      "required": [
+        "dark_pigmentation",
+        "white_marking",
+        "lacuna",
+        "contraction_furrow",
+        "collarette",
+        "fibre_type"
+      ],
+      "title": "MarkingSummaries",
+      "type": "object"
+    },
+    "MarkingSummary": {
+      "properties": {
+        "status": {
+          "enum": [
+            "present_candidate",
+            "not_detected_in_assessable_image",
+            "unassessable",
+            "not_evaluated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "candidate_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Candidate Count"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/CandidateLink"
+          },
+          "title": "Candidates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "candidate_count",
+        "candidates"
+      ],
+      "title": "MarkingSummary",
+      "type": "object"
+    },
+    "MethodDetails": {
+      "properties": {
+        "selected": {
+          "default": true,
+          "title": "Selected",
+          "type": "boolean"
+        },
+        "status": {
+          "default": "not_evaluated",
+          "enum": [
+            "evaluated",
+            "failed",
+            "error",
+            "not_evaluated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "algorithm": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Algorithm"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Parameters",
+          "type": "object"
+        },
+        "preprocessing": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Preprocessing",
+          "type": "object"
+        },
+        "input_resolution": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Resolution"
+        },
+        "dependencies": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Dependencies",
+          "type": "object"
+        },
+        "runtime_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runtime Ms"
+        },
+        "candidate_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Candidate Count"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "title": "MethodDetails",
+      "type": "object"
+    },
+    "SelectedResults": {
+      "properties": {
+        "status": {
+          "enum": [
+            "accepted",
+            "retake",
+            "needs_review",
+            "not_evaluated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "left_eye": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EyeSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right_eye": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EyeSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "left_eye",
+        "right_eye"
+      ],
+      "title": "SelectedResults",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "scan_id": {
+      "title": "Scan Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "pipeline_version": {
+      "title": "Pipeline Version",
+      "type": "string"
+    },
+    "zone_map_version": {
+      "title": "Zone Map Version",
+      "type": "string"
+    },
+    "selected_results": {
+      "$ref": "#/$defs/SelectedResults"
+    },
+    "detailed_analysis": {
+      "$ref": "#/$defs/DetailedAnalysis"
+    },
+    "configuration": {
+      "additionalProperties": true,
+      "title": "Configuration",
+      "type": "object"
+    },
+    "performance": {
+      "additionalProperties": true,
+      "title": "Performance",
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/AnalysisWarning"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "disclaimer": {
+      "title": "Disclaimer",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scan_id",
+    "schema_version",
+    "pipeline_version",
+    "zone_map_version",
+    "selected_results",
+    "detailed_analysis",
+    "configuration",
+    "performance",
+    "warnings",
+    "disclaimer"
+  ],
+  "title": "ObservationV2",
+  "type": "object"
+}

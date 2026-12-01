@@ -1,0 +1,1460 @@
+{
+  "scan_id": "5d3019521bbd",
+  "schema_version": "2.0",
+  "pipeline_version": "0.1.0",
+  "zone_map_version": "geometry_v1",
+  "selected_results": {
+    "status": "accepted",
+    "left_eye": {
+      "quality": "accepted",
+      "quality_reasons": [],
+      "color_assessable": true,
+      "fine_markings_assessable": true,
+      "color": {
+        "category": "brown",
+        "confidence": 0.688,
+        "review_status": "unreviewed"
+      },
+      "segmentation_method": "auto->onnx[seg_small_160]",
+      "unusual_geometry": false,
+      "reliability": "assessable",
+      "markings": {
+        "dark_pigmentation": {
+          "status": "not_detected_in_assessable_image",
+          "candidate_count": 0,
+          "candidates": []
+        },
+        "white_marking": {
+          "status": "not_detected_in_assessable_image",
+          "candidate_count": 0,
+          "candidates": []
+        },
+        "lacuna": {
+          "status": "not_detected_in_assessable_image",
+          "candidate_count": 0,
+          "candidates": []
+        },
+        "contraction_furrow": {
+          "status": "present_candidate",
+          "candidate_count": 1,
+          "candidates": [
+            {
+              "id": "left_contraction_furrow_1",
+              "sector": 6,
+              "ring": "outer",
+              "review_status": "candidate_needs_review"
+            }
+          ]
+        },
+        "collarette": {
+          "status": "present_candidate",
+          "candidate_count": 1,
+          "candidates": [
+            {
+              "id": "left_collarette",
+              "sector": null,
+              "ring": null,
+              "review_status": "candidate_needs_review"
+            }
+          ],
+          "radius_fraction": 0.3515625
+        },
+        "fibre_type": {
+          "status": "present_candidate",
+          "candidate_count": 1,
+          "candidates": [
+            {
+              "id": "left_fibre",
+              "sector": null,
+              "ring": null,
+              "review_status": "candidate_needs_review"
+            }
+          ],
+          "label": "radial"
+        }
+      },
+      "review_status": "unreviewed"
+    },
+    "right_eye": null
+  },
+  "detailed_analysis": {
+    "left_eye": {
+      "image_id": "left_iris",
+      "eye_side": "left",
+      "input_resolution": [
+        560,
+        420
+      ],
+      "quality": {
+        "status": "accepted",
+        "reasons": [],
+        "metrics": {
+          "blockiness": 1.0151,
+          "focus_lap_global": 1193.7046,
+          "tenengrad_global": 61.0145,
+          "mean_l": 151.6091,
+          "clip_high": 0.0002,
+          "clip_low": 0.0,
+          "glare_global": 0.001,
+          "seg_ok": 1.0,
+          "iris_radius_px": 134.0637,
+          "pupil_ratio": 0.3495,
+          "concentricity": 0.0671,
+          "visible_frac": 0.9558,
+          "glare_iris": 0.0,
+          "focus_lap_iris": 990.3259,
+          "tenengrad_iris": 65.2137,
+          "iris_in_frame": 1.0,
+          "quality_risk": 0.026
+        },
+        "color_assessable": true,
+        "fine_markings_assessable": true,
+        "evaluated_steps": [
+          "precheck_rules",
+          "rules",
+          "logistic"
+        ],
+        "methods": {
+          "selected": {
+            "selected": true,
+            "status": "evaluated",
+            "algorithm": "logistic",
+            "model": {
+              "path": "models/quality_model.json",
+              "sha256": "7fc1ddf5a1dbe04baac82efc0994b363893f03a66f8432d837d8b3b0151daa2c"
+            },
+            "parameters": {
+              "thresholds": {
+                "min_focus_lap": 30.0,
+                "min_focus_global": 8.0,
+                "max_glare_iris": 0.12,
+                "max_clip_high": 0.08,
+                "max_clip_low": 0.35,
+                "min_mean_l": 25.0,
+                "max_mean_l": 230.0,
+                "min_iris_radius_px": 40.0,
+                "min_iris_radius_fine": 90.0,
+                "min_visible_frac": 0.45,
+                "min_visible_fine": 0.65,
+                "min_focus_fine": 60.0,
+                "pupil_ratio_range": [
+                  0.1,
+                  0.8
+                ]
+              },
+              "risk_threshold": 0.3717120005046597
+            },
+            "preprocessing": {
+              "global_working_max_side_px": 320,
+              "local_iris_radius_cap_px": 100
+            },
+            "input_resolution": [
+              560,
+              420
+            ],
+            "dependencies": {
+              "segmentation": "selected"
+            },
+            "runtime_ms": 17.49179989565164,
+            "candidate_count": null,
+            "output": null,
+            "error": null
+          }
+        }
+      },
+      "segmentation": {
+        "method_version": "auto->onnx[seg_small_160]",
+        "pupil": {
+          "cx": 284.026,
+          "cy": 227.533,
+          "a": 46.36,
+          "b": 47.35,
+          "theta": 119.213
+        },
+        "iris": {
+          "cx": 281.713,
+          "cy": 236.22,
+          "a": 133.267,
+          "b": 134.865,
+          "theta": 90.14
+        },
+        "visible_iris_fraction": 0.9558,
+        "status": "evaluated",
+        "model_name": "seg_small_160",
+        "model_version": "seg_small_160",
+        "routing": "learned",
+        "unusual_geometry": false,
+        "review_required": false,
+        "boundary_confidence": null,
+        "diagnostics": {
+          "model_name": "seg_small_160",
+          "model_input_resolution": [
+            160,
+            160
+          ],
+          "pupil_estimated": false,
+          "closeup_frac": 0.325,
+          "routing": "learned"
+        },
+        "methods": {
+          "selected": {
+            "selected": true,
+            "status": "evaluated",
+            "algorithm": "auto",
+            "model": {
+              "path": "models/seg_small_160.onnx",
+              "sha256": "86f21bb086c2bde8e3737ead6477b7a4c410ec1d4cd81a1b472f3c6e507d55ce"
+            },
+            "parameters": {
+              "model": "seg_small_160.onnx",
+              "rmax_frac": 0.6,
+              "closeup_frac": 0.4,
+              "threads": 1
+            },
+            "preprocessing": {
+              "classical": {
+                "channel": "red",
+                "clahe": true,
+                "inpaint": true,
+                "work_size": 240,
+                "occl": true,
+                "occl_k": 3.0
+              },
+              "learned": {
+                "channel_order": "RGB",
+                "scale": "uint8 / 255",
+                "provider": "CPUExecutionProvider",
+                "resolution": [
+                  160,
+                  160
+                ]
+              }
+            },
+            "input_resolution": [
+              560,
+              420
+            ],
+            "dependencies": {},
+            "runtime_ms": 76.51050004642457,
+            "candidate_count": null,
+            "output": null,
+            "error": null
+          }
+        }
+      },
+      "normalization": {
+        "status": "evaluated",
+        "resolution": [
+          512,
+          64
+        ],
+        "valid_fraction": 0.966827392578125,
+        "methods": {
+          "selected": {
+            "selected": true,
+            "status": "evaluated",
+            "algorithm": "rubber_sheet",
+            "model": null,
+            "parameters": {
+              "n_r": 64,
+              "n_t": 512,
+              "mirror_left": false
+            },
+            "preprocessing": {},
+            "input_resolution": [
+              560,
+              420
+            ],
+            "dependencies": {
+              "segmentation": "selected"
+            },
+            "runtime_ms": 0.6703999824821949,
+            "candidate_count": null,
+            "output": null,
+            "error": null
+          }
+        }
+      },
+      "color": {
+        "status": "evaluated",
+        "category": "brown",
+        "confidence": 0.688,
+        "lab_median": [
+          31.37,
+          15.0,
+          23.0
+        ],
+        "method_version": "color_logistic_lab_median",
+        "review_status": "unreviewed",
+        "class_probabilities": {
+          "blue": 0.002835733350366354,
+          "brown": 0.6878722310066223,
+          "green_mixed": 0.3092919886112213
+        },
+        "pixel_count": 37652,
+        "reliability": "assessable",
+        "methods": {
+          "selected": {
+            "selected": true,
+            "status": "evaluated",
+            "algorithm": "logistic",
+            "model": {
+              "path": "models/color_model.json",
+              "sha256": "975dc3b7bf8bebcf2c375c34b91d1b67a94c8714d93b22e9c4603bc21043dbc5"
+            },
+            "parameters": {
+              "uncertain_margin": 0.15,
+              "trim": 0.12
+            },
+            "preprocessing": {
+              "space": "CIELAB",
+              "specular_mask": true
+            },
+            "input_resolution": [
+              560,
+              420
+            ],
+            "dependencies": {
+              "segmentation": "selected"
+            },
+            "runtime_ms": 23.21499993558973,
+            "candidate_count": null,
+            "output": null,
+            "error": null
+          }
+        }
+      },
+      "markings": {
+        "dark_pigmentation": {
+          "status": "not_detected_in_assessable_image",
+          "selected_method": "dark_pigmentation_deltaE_k4.0",
+          "selected_candidate_ids": [],
+          "methods": {
+            "selected": {
+              "selected": true,
+              "status": "evaluated",
+              "algorithm": "deltaE",
+              "model": null,
+              "parameters": {
+                "k": 4.0,
+                "strict": false,
+                "strict_filter": {
+                  "score_gain": 1.25,
+                  "min_solidity": 0.6,
+                  "max_per_eye": 3
+                },
+                "method": "deltaE"
+              },
+              "preprocessing": {
+                "space": "CIELAB"
+              },
+              "input_resolution": [
+                512,
+                64
+              ],
+              "dependencies": {
+                "segmentation": "selected",
+                "normalization": "selected"
+              },
+              "runtime_ms": 41.31440003402531,
+              "candidate_count": 0,
+              "output": {
+                "result_status": "not_detected_in_assessable_image",
+                "candidate_count": 0,
+                "candidates": []
+              },
+              "error": null
+            }
+          }
+        },
+        "white_marking": {
+          "status": "not_detected_in_assessable_image",
+          "selected_method": "white_marking_deltaL_k3.0",
+          "selected_candidate_ids": [],
+          "methods": {
+            "selected": {
+              "selected": true,
+              "status": "evaluated",
+              "algorithm": "deltaL",
+              "model": null,
+              "parameters": {
+                "k": 3.0,
+                "strict": false,
+                "strict_filter": {
+                  "score_gain": 1.25,
+                  "min_solidity": 0.6,
+                  "max_per_eye": 3
+                },
+                "method": "deltaL"
+              },
+              "preprocessing": {
+                "space": "CIELAB"
+              },
+              "input_resolution": [
+                512,
+                64
+              ],
+              "dependencies": {
+                "segmentation": "selected",
+                "normalization": "selected"
+              },
+              "runtime_ms": 27.727299951948225,
+              "candidate_count": 0,
+              "output": {
+                "result_status": "not_detected_in_assessable_image",
+                "candidate_count": 0,
+                "candidates": []
+              },
+              "error": null
+            }
+          }
+        },
+        "lacuna": {
+          "status": "not_detected_in_assessable_image",
+          "selected_method": "lacuna_dog_k2.5_strict",
+          "selected_candidate_ids": [],
+          "methods": {
+            "selected": {
+              "selected": true,
+              "status": "evaluated",
+              "algorithm": "dog",
+              "model": null,
+              "parameters": {
+                "k": 2.5,
+                "strict": true,
+                "strict_filter": {
+                  "score_gain": 1.25,
+                  "min_solidity": 0.6,
+                  "max_per_eye": 3
+                },
+                "min_elong": 1.2,
+                "method": "dog"
+              },
+              "preprocessing": {
+                "space": "CIELAB"
+              },
+              "input_resolution": [
+                512,
+                64
+              ],
+              "dependencies": {
+                "segmentation": "selected",
+                "normalization": "selected"
+              },
+              "runtime_ms": 16.29609998781234,
+              "candidate_count": 0,
+              "output": {
+                "result_status": "not_detected_in_assessable_image",
+                "candidate_count": 0,
+                "candidates": []
+              },
+              "error": null
+            }
+          }
+        },
+        "contraction_furrow": {
+          "status": "present_candidate",
+          "selected_method": "contraction_furrow_ridge_k4.0_strict",
+          "selected_candidate_ids": [
+            "left_contraction_furrow_1"
+          ],
+          "methods": {
+            "selected": {
+              "selected": true,
+              "status": "evaluated",
+              "algorithm": "ridge",
+              "model": null,
+              "parameters": {
+                "k": 4.0,
+                "strict": true,
+                "strict_filter": {
+                  "score_gain": 1.25,
+                  "min_solidity": 0.6,
+                  "max_per_eye": 3
+                },
+                "min_arc_deg": 25.0,
+                "rho_min": 0.35,
+                "method": "ridge"
+              },
+              "preprocessing": {
+                "space": "CIELAB"
+              },
+              "input_resolution": [
+                512,
+                64
+              ],
+              "dependencies": {
+                "segmentation": "selected",
+                "normalization": "selected"
+              },
+              "runtime_ms": 2.759200055152178,
+              "candidate_count": 1,
+              "output": {
+                "result_status": "present_candidate",
+                "candidate_count": 1,
+                "candidates": [
+                  {
+                    "id": "left_contraction_furrow_1",
+                    "sector": 6,
+                    "ring": "outer",
+                    "review_status": "candidate_needs_review",
+                    "region_id": "contraction_furrow_1",
+                    "marking_type": "contraction_furrow",
+                    "status": "present_candidate",
+                    "polar_bbox": [
+                      54,
+                      52,
+                      61,
+                      448
+                    ],
+                    "score": 10.442,
+                    "attributes": {
+                      "area_px": 1138,
+                      "radial_extent": 8,
+                      "angular_extent": 397,
+                      "elongation_radial": 0.020151133501259445,
+                      "arc_deg": 279.1
+                    },
+                    "method_version": "contraction_furrow_ridge_k4.0_strict",
+                    "wraps_angular_seam": false,
+                    "full_circle": false,
+                    "overlay": {
+                      "file": "left_iris_overlay.png",
+                      "label": "left_contraction_furrow_1",
+                      "anchor_xy": [
+                        303,
+                        359
+                      ],
+                      "label_xy": [
+                        303,
+                        359
+                      ]
+                    },
+                    "reliability": "assessable"
+                  }
+                ]
+              },
+              "error": null
+            }
+          }
+        },
+        "collarette": {
+          "status": "present_candidate",
+          "selected_method": "collarette_gradient",
+          "selected_candidate_ids": [
+            "left_collarette"
+          ],
+          "methods": {
+            "selected": {
+              "selected": true,
+              "status": "evaluated",
+              "algorithm": "gradient",
+              "model": null,
+              "parameters": {
+                "search": [
+                  0.15,
+                  0.6
+                ],
+                "method": "gradient"
+              },
+              "preprocessing": {
+                "space": "CIELAB"
+              },
+              "input_resolution": [
+                512,
+                64
+              ],
+              "dependencies": {
+                "segmentation": "selected",
+                "normalization": "selected"
+              },
+              "runtime_ms": 3.2689000945538282,
+              "candidate_count": 1,
+              "output": {
+                "result_status": "present_candidate",
+                "candidate_count": 1,
+                "candidates": [
+                  {
+                    "id": "left_collarette",
+                    "sector": null,
+                    "ring": null,
+                    "review_status": "candidate_needs_review",
+                    "region_id": "collarette",
+                    "marking_type": "collarette",
+                    "status": "present_candidate",
+                    "polar_bbox": null,
+                    "score": null,
+                    "attributes": {
+                      "rho_curve": [
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3203125,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3046875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.3515625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2890625,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.2734375,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3671875,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3828125,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.3984375,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4140625,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.4296875,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375,
+                        0.3359375
+                      ],
+                      "radius_frac_median": 0.3515625,
+                      "radius_frac_iqr": 0.078125,
+                      "contrast_L": 0.59,
+                      "coverage": 1.0,
+                      "method": "gradient"
+                    },
+                    "method_version": "collarette_gradient",
+                    "wraps_angular_seam": null,
+                    "full_circle": null,
+                    "overlay": {
+                      "file": "left_iris_overlay.png",
+                      "label": "left_collarette",
+                      "anchor_xy": [
+                        4,
+                        14
+                      ],
+                      "label_xy": [
+                        4,
+                        14
+                      ]
+                    },
+                    "reliability": "assessable"
+                  }
+                ]
+              },
+              "error": null
+            }
+          }
+        },
+        "fibre_type": {
+          "status": "present_candidate",
+          "selected_method": "fibre_structure_tensor",
+          "selected_candidate_ids": [
+            "left_fibre"
+          ],
+          "methods": {
+            "selected": {
+              "selected": true,
+              "status": "evaluated",
+              "algorithm": "structure_tensor",
+              "model": null,
+              "parameters": {
+                "threshold": 0.2,
+                "method": "structure_tensor"
+              },
+              "preprocessing": {
+                "space": "CIELAB"
+              },
+              "input_resolution": [
+                512,
+                64
+              ],
+              "dependencies": {
+                "segmentation": "selected",
+                "normalization": "selected"
+              },
+              "runtime_ms": 2.9391999123618007,
+              "candidate_count": 1,
+              "output": {
+                "result_status": "present_candidate",
+                "candidate_count": 1,
+                "candidates": [
+                  {
+                    "id": "left_fibre",
+                    "sector": null,
+                    "ring": null,
+                    "review_status": "candidate_needs_review",
+                    "region_id": "fibre",
+                    "marking_type": "fibre_type",
+                    "status": "present_candidate",
+                    "polar_bbox": null,
+                    "score": null,
+                    "attributes": {
+                      "radial_index": 0.393,
+                      "per_sector": {
+                        "12": 0.478,
+                        "1": 0.481,
+                        "2": 0.427,
+                        "3": 0.376,
+                        "4": 0.377,
+                        "5": 0.323,
+                        "6": 0.34,
+                        "7": 0.28,
+                        "8": 0.355,
+                        "9": 0.301,
+                        "10": 0.359,
+                        "11": 0.452
+                      },
+                      "method": "structure_tensor",
+                      "label": "radial"
+                    },
+                    "method_version": "fibre_structure_tensor",
+                    "wraps_angular_seam": null,
+                    "full_circle": null,
+                    "overlay": {
+                      "file": "left_iris_overlay.png",
+                      "label": "left_fibre",
+                      "anchor_xy": [
+                        4,
+                        28
+                      ],
+                      "label_xy": [
+                        4,
+                        28
+                      ]
+                    },
+                    "reliability": "assessable"
+                  }
+                ]
+              },
+              "error": null
+            }
+          }
+        }
+      },
+      "diagnostics": {},
+      "end_to_end": {}
+    },
+    "right_eye": null
+  },
+  "configuration": {
+    "execution_mode": "production",
+    "requested": {
+      "execution": {
+        "mode": "production",
+        "save_intermediates": false
+      },
+      "segmentation": {
+        "name": "auto",
+        "params": {
+          "model": "seg_small_160.onnx",
+          "closeup_frac": 0.4,
+          "rmax_frac": 0.6
+        }
+      },
+      "quality": {
+        "model_path": "models/quality_model.json"
+      },
+      "normalization": {
+        "n_r": 64,
+        "n_t": 512,
+        "mirror_left": false
+      },
+      "color": {
+        "model_path": "models/color_model.json",
+        "uncertain_margin": 0.15
+      },
+      "markings": {
+        "dark_pigmentation": {
+          "method": "deltaE",
+          "k": 4.0
+        },
+        "white_marking": {
+          "method": "deltaL",
+          "k": 3.0
+        },
+        "lacuna": {
+          "method": "dog",
+          "k": 2.5,
+          "strict": true
+        },
+        "contraction_furrow": {
+          "method": "ridge",
+          "k": 4.0,
+          "strict": true
+        },
+        "collarette": {
+          "method": "gradient"
+        },
+        "fibre_type": {
+          "method": "structure_tensor",
+          "threshold": 0.2
+        }
+      }
+    },
+    "configuration_id": "b8285ba1b88c1c9a460d91a1788e35d7cb8e61d59e950aff6c70f300c49cb32d",
+    "effective": {
+      "segmentation": {
+        "name": "auto",
+        "parameters": {
+          "model": "seg_small_160.onnx",
+          "rmax_frac": 0.6,
+          "closeup_frac": 0.4,
+          "threads": 1
+        },
+        "preprocessing": {
+          "classical": {
+            "channel": "red",
+            "clahe": true,
+            "inpaint": true,
+            "work_size": 240,
+            "occl": true,
+            "occl_k": 3.0
+          },
+          "learned": {
+            "channel_order": "RGB",
+            "scale": "uint8 / 255",
+            "provider": "CPUExecutionProvider",
+            "resolution": [
+              160,
+              160
+            ]
+          }
+        },
+        "artifact": {
+          "path": "models/seg_small_160.onnx",
+          "sha256": "86f21bb086c2bde8e3737ead6477b7a4c410ec1d4cd81a1b472f3c6e507d55ce"
+        }
+      },
+      "quality": {
+        "method": "logistic",
+        "thresholds": {
+          "min_focus_lap": 30.0,
+          "min_focus_global": 8.0,
+          "max_glare_iris": 0.12,
+          "max_clip_high": 0.08,
+          "max_clip_low": 0.35,
+          "min_mean_l": 25.0,
+          "max_mean_l": 230.0,
+          "min_iris_radius_px": 40.0,
+          "min_iris_radius_fine": 90.0,
+          "min_visible_frac": 0.45,
+          "min_visible_fine": 0.65,
+          "min_focus_fine": 60.0,
+          "pupil_ratio_range": [
+            0.1,
+            0.8
+          ]
+        },
+        "risk_threshold": 0.3717120005046597,
+        "artifact": {
+          "path": "models/quality_model.json",
+          "sha256": "7fc1ddf5a1dbe04baac82efc0994b363893f03a66f8432d837d8b3b0151daa2c"
+        }
+      },
+      "normalization": {
+        "n_r": 64,
+        "n_t": 512,
+        "mirror_left": false
+      },
+      "color": {
+        "method": "logistic",
+        "uncertain_margin": 0.15,
+        "trim": 0.12,
+        "artifact": {
+          "path": "models/color_model.json",
+          "sha256": "975dc3b7bf8bebcf2c375c34b91d1b67a94c8714d93b22e9c4603bc21043dbc5"
+        }
+      },
+      "markings": {
+        "dark_pigmentation": {
+          "k": 4.0,
+          "strict": false,
+          "strict_filter": {
+            "score_gain": 1.25,
+            "min_solidity": 0.6,
+            "max_per_eye": 3
+          },
+          "method": "deltaE"
+        },
+        "white_marking": {
+          "k": 3.0,
+          "strict": false,
+          "strict_filter": {
+            "score_gain": 1.25,
+            "min_solidity": 0.6,
+            "max_per_eye": 3
+          },
+          "method": "deltaL"
+        },
+        "lacuna": {
+          "k": 2.5,
+          "strict": true,
+          "strict_filter": {
+            "score_gain": 1.25,
+            "min_solidity": 0.6,
+            "max_per_eye": 3
+          },
+          "min_elong": 1.2,
+          "method": "dog"
+        },
+        "contraction_furrow": {
+          "k": 4.0,
+          "strict": true,
+          "strict_filter": {
+            "score_gain": 1.25,
+            "min_solidity": 0.6,
+            "max_per_eye": 3
+          },
+          "min_arc_deg": 25.0,
+          "rho_min": 0.35,
+          "method": "ridge"
+        },
+        "collarette": {
+          "search": [
+            0.15,
+            0.6
+          ],
+          "method": "gradient"
+        },
+        "fibre_type": {
+          "threshold": 0.2,
+          "method": "structure_tensor"
+        }
+      },
+      "zone_map": {
+        "version": "geometry_v1",
+        "ring_edges": [
+          0.0,
+          0.3333333333333333,
+          0.6666666666666666,
+          1.0
+        ],
+        "labels": {}
+      },
+      "orientation": {
+        "column_zero": "12_o_clock",
+        "right_eye": "clockwise_in_photo",
+        "left_eye": "clockwise_in_photo"
+      }
+    },
+    "experiments": null,
+    "save_intermediates": false
+  },
+  "performance": {
+    "total_processing_ms": 222.933,
+    "per_eye": {
+      "left_eye": {
+        "total_ms": 222.38,
+        "stages_ms": {
+          "precheck": 10.554,
+          "segmentation": 76.511,
+          "quality": 6.938,
+          "color": 23.215,
+          "normalization": 0.67,
+          "dark_pigmentation": 41.314,
+          "white_marking": 27.727,
+          "lacuna": 16.296,
+          "contraction_furrow": 2.759,
+          "collarette": 3.269,
+          "fibre_type": 2.939,
+          "markings": 94.317,
+          "overlay": 9.829
+        },
+        "alternatives_ms": {}
+      }
+    },
+    "model_loading_ms": 82.915,
+    "pipeline_initialization_ms": 89.318,
+    "peak_process_memory_bytes": null,
+    "json_serialization_ms": 1.193,
+    "output_file_size_bytes": {
+      "left_iris_overlay.png": 417975,
+      "observation.json": 45910
+    }
+  },
+  "warnings": [],
+  "disclaimer": "Descriptive image observations only. Iris colour, zone and marking outputs are appearance/geometry measurements and are not validated indicators of health."
+}

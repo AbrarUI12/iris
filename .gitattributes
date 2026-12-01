@@ -1,0 +1,2 @@
+# Preserve the exact byte sizes recorded in the generated example observations.
+docs/examples/*.json text eol=lf

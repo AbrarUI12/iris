@@ -21,14 +21,14 @@ import numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, median_filter
 
 from ..types import NormalizedIris
-from .common import (Candidate, components, masked_background, polar_lab, robust_sigma,
-                     shape_attrs, unpad, wrap_pad)
+from .common import (Candidate, angular_bounds, components, masked_background, polar_lab,
+                     polar_morphology, robust_sigma, shape_attrs, unpad, wrap_pad)
 
 
 def _valid(norm: NormalizedIris, erode: int = 1) -> np.ndarray:
     v = norm.valid.astype(np.uint8)
     if erode:
-        v = cv2.erode(v, np.ones((2 * erode + 1, 2 * erode + 1), np.uint8))
+        v = polar_morphology(v, cv2.MORPH_ERODE, np.ones((2 * erode + 1, 2 * erode + 1), np.uint8))
     v[:2] = 0  # pupil-edge rows: shading artefacts
     v[-2:] = 0  # limbal ring
     return v.astype(bool)
@@ -72,7 +72,7 @@ def dark_pigment(norm: NormalizedIris, method: str = "bgsub", k: float = 3.0, **
         score = dL / s
     else:
         raise ValueError(method)
-    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(bool)
+    m = polar_morphology(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(bool)
     return components(m, v, amin, amax, "dark_pigmentation", score, shape_attrs)
 
 
@@ -101,7 +101,7 @@ def white_marking(norm: NormalizedIris, method: str = "deltaL", k: float = 3.0, 
         m = score > k
     else:
         raise ValueError(method)
-    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(bool)
+    m = polar_morphology(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(bool)
     return components(m, v, amin, amax, "white_marking", score, shape_attrs)
 
 
@@ -137,7 +137,7 @@ def lacuna(norm: NormalizedIris, method: str = "blackhat", k: float = 2.5,
         raise ValueError(method)
     bgc = masked_background(chroma, v, (9, 41))
     m &= (chroma - bgc) < 4  # not strongly pigmented
-    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)).astype(bool)
+    m = polar_morphology(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)).astype(bool)
     cands = components(m, v, amin, amax, "lacuna", score, shape_attrs)
     return [c for c in cands if c.attrs["elongation_radial"] >= min_elong * 0.5
             and c.attrs["radial_extent"] >= 4]
@@ -170,7 +170,7 @@ def furrows(norm: NormalizedIris, method: str = "ridge", k: float = 3.0,
     score = (resp - np.median(resp[v])) / s if v.any() else resp
     rows = (np.arange(n_r) + 0.5) / n_r
     m = (score > k) & (rows[:, None] >= rho_min)
-    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((1, 7), np.uint8)).astype(bool)
+    m = polar_morphology(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((1, 7), np.uint8)).astype(bool)
     min_cols = int(min_arc_deg / 360 * n_t)
     cands = components(m, v, min_cols, int(0.2 * m.size), "contraction_furrow", score, shape_attrs)
     out = []
@@ -281,6 +281,10 @@ def fibre_orientation(norm: NormalizedIris, method: str = "structure_tensor", **
 
 
 def _solidity(m: np.ndarray) -> float:
+    if m[:, 0].any() and m[:, -1].any():
+        start, end, _ = angular_bounds(m)
+        if start > end:
+            m = np.roll(m, -start, axis=1)
     cnts, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not cnts:
         return 0.0

@@ -90,6 +90,9 @@ python -m aeye_iris.pipeline --pairs runs/photos --out runs/results
 Each pair gets an `observation.json` and any available overlays under its own folder in `runs/results`.
 The batch reports incomplete or unreadable pairs and continues processing the other folders.
 
+The JSON defaults to [Schema V2](JSON_SCHEMA_V2.md). Add `--schema-version 1` if an existing tool
+expects the legacy `eyes` array.
+
 **Photo tips:** one eye per photo, iris centred and sharp, eye wide open, diffuse light with no direct
 flash. A close-up where the iris fills most of the frame works best.
 

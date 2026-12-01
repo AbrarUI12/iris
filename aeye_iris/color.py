@@ -73,11 +73,16 @@ def _dim(kind):
 
 
 def classify_thresholds(lab: np.ndarray, uncertain_margin: float = 0.15) -> tuple[str, float]:
+    category, confidence, _ = classify_thresholds_details(lab, uncertain_margin)
+    return category, confidence
+
+
+def classify_thresholds_details(lab: np.ndarray, uncertain_margin: float = 0.15):
     """Training-free rules (CIELAB). Brown: warm hue + low lightness or high chroma.
     Blue: b* <= ~2 (cool/neutral) with low chroma. Green/mixed: yellow-green hue band or
     mixture of a warm inner band with a cool outer band."""
     if len(lab) < 20:
-        return "uncertain", 0.0
+        return "uncertain", 0.0, None
     L, a, b = np.median(lab, 0)
     chroma = float(np.hypot(a, b))
     hue = float(np.degrees(np.arctan2(b, a)))
@@ -91,9 +96,8 @@ def classify_thresholds(lab: np.ndarray, uncertain_margin: float = 0.15) -> tupl
     p = np.exp(3 * s) / np.exp(3 * s).sum()
     i = int(np.argmax(p))
     conf = float(p[i])
-    if conf - np.sort(p)[-2] < uncertain_margin:
-        return "uncertain", conf
-    return CLASSES[i], conf
+    category = "uncertain" if conf - np.sort(p)[-2] < uncertain_margin else CLASSES[i]
+    return category, conf, dict(zip(CLASSES, map(float, p)))
 
 
 class LearnedColor:
@@ -110,9 +114,13 @@ class LearnedColor:
         return cls(json.loads(Path(path).read_text()))
 
     def predict(self, lab: np.ndarray, uncertain_margin: float = 0.15) -> tuple[str, float]:
+        category, confidence, _ = self.predict_details(lab, uncertain_margin)
+        return category, confidence
+
+    def predict_details(self, lab: np.ndarray, uncertain_margin: float = 0.15):
         f = features(lab, self.kind)
         if not np.isfinite(f).all():
-            return "uncertain", 0.0
+            return "uncertain", 0.0, None
         z = (f - self.mu) / self.sd
         if self.p["model"] == "logistic":
             W = np.array(self.p["coef"], np.float32)
@@ -129,9 +137,8 @@ class LearnedColor:
         classes = self.p["classes"]
         i = int(np.argmax(pr))
         srt = np.sort(pr)
-        if len(srt) > 1 and srt[-1] - srt[-2] < uncertain_margin:
-            return "uncertain", float(pr[i])
-        return classes[i], float(pr[i])
+        category = "uncertain" if len(srt) > 1 and srt[-1] - srt[-2] < uncertain_margin else classes[i]
+        return category, float(pr[i]), dict(zip(classes, map(float, pr)))
 
 
 def fit_learned(X: np.ndarray, y: list[str], kind: str, model: str = "logistic", k: int = 5) -> dict:

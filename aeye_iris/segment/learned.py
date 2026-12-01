@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -21,6 +22,21 @@ from ..types import SegResult
 from .base import finalize, ray_profiles, register, smooth1d
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
+
+
+def onnx_path(model: str) -> Path:
+    path = Path(model)
+    return (path if path.is_file() else MODELS / model).resolve()
+
+
+@lru_cache(maxsize=12)
+def _onnx_session(path: Path, threads: int, mtime_ns: int, file_size: int):
+    import onnxruntime as ort
+    so = ort.SessionOptions()
+    so.intra_op_num_threads = threads
+    so.inter_op_num_threads = 1
+    so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    return ort.InferenceSession(str(path), so, providers=["CPUExecutionProvider"])
 
 
 def _limbus_from_mask(union: np.ndarray, center: tuple[float, float] | None = None) -> Ellipse | None:
@@ -49,28 +65,32 @@ def _limbus_from_mask(union: np.ndarray, center: tuple[float, float] | None = No
 class _OnnxBase:
     def __init__(self, model: str = "seg_small_224.onnx", size: int | None = None,
                  threads: int = 1, occl_k: float = 3.0):
-        import onnxruntime as ort
-        path = Path(model)
-        if not path.exists():
-            path = MODELS / model
-        so = ort.SessionOptions()
-        so.intra_op_num_threads = threads
-        so.inter_op_num_threads = 1
-        so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        self.sess = ort.InferenceSession(str(path), so, providers=["CPUExecutionProvider"])
+        path = onnx_path(model)
+        stat = path.stat()
+        self.sess = _onnx_session(path, threads, stat.st_mtime_ns, stat.st_size)
         shp = self.sess.get_inputs()[0].shape
         self.size = size or int(shp[-1])
         self.model_name = path.stem
+        self.model_path = path
         self.occl_k = occl_k
 
-    def predict(self, bgr: np.ndarray) -> np.ndarray:
+    def predict(self, bgr: np.ndarray, cache: dict | None = None) -> np.ndarray:
+        key = ("onnx", self.sess, self.size)
+        if cache is not None and key in cache:
+            return cache[key]
         h, w = bgr.shape[:2]
         x = cv2.resize(bgr, (self.size, self.size), interpolation=cv2.INTER_AREA)
         x = x[:, :, ::-1].astype(np.float32).transpose(2, 0, 1)[None] / 255.0
         logits = self.sess.run(None, {self.sess.get_inputs()[0].name: x})[0][0]
         # upsample logits (not labels) for smoother boundaries
         lg = np.stack([cv2.resize(l, (w, h), interpolation=cv2.INTER_LINEAR) for l in logits])
-        return lg.argmax(0).astype(np.uint8)
+        labels = lg.argmax(0).astype(np.uint8)
+        if cache is not None:
+            cache[key] = labels
+        return labels
+
+    def diagnostics(self) -> dict:
+        return {"model_name": self.model_name, "model_input_resolution": [self.size, self.size]}
 
     def geometry(self, lab: np.ndarray):
         pupil_m = (lab == 2).astype(np.uint8)
@@ -83,16 +103,20 @@ class _OnnxBase:
 @register("onnx")
 class OnnxSeg(_OnnxBase):
     def __call__(self, bgr: np.ndarray) -> SegResult:
-        lab = self.predict(bgr)
+        return self.run_cached(bgr, None)
+
+    def run_cached(self, bgr: np.ndarray, cache: dict | None) -> SegResult:
+        lab = self.predict(bgr, cache)
         pupil, limbus = self.geometry(lab)
+        diagnostics = {**self.diagnostics(), "pupil_estimated": limbus is not None and pupil is None}
         if limbus is not None and pupil is None:  # pupil not segmented: typical ratio
             pupil = Ellipse.circle(limbus.cx, limbus.cy, 0.3 * limbus.r)
         if pupil is None or limbus is None:
-            return SegResult(None, None, method=f"onnx[{self.model_name}]")
+            return SegResult(None, None, method=f"onnx[{self.model_name}]", extra=diagnostics)
         # visible-iris mask straight from the network (it learned lids/lashes/glints)
         iris_mask = ((lab == 1) & (limbus.to_mask(lab.shape) > 0)).astype(np.uint8)
         return SegResult(pupil, limbus, iris_mask, (lab == 2).astype(np.uint8),
-                         f"onnx[{self.model_name}]")
+                         f"onnx[{self.model_name}]", diagnostics)
 
 
 @register("hybrid")
@@ -128,13 +152,19 @@ class HybridSeg(_OnnxBase):
         return f
 
     def __call__(self, bgr: np.ndarray) -> SegResult:
-        lab = self.predict(bgr)
+        return self.run_cached(bgr, None)
+
+    def run_cached(self, bgr: np.ndarray, cache: dict | None) -> SegResult:
+        lab = self.predict(bgr, cache)
         pupil, limbus = self.geometry(lab)
         tag = f"hybrid[{self.model_name},{self.limbus_mode}]"
+        diagnostics = {**self.diagnostics(), "pupil_estimated": limbus is not None and pupil is None}
         if self.limbus_mode == "search" and pupil is not None:
-            return self._pupil_then_limbus(bgr, pupil, tag)
+            result = self._pupil_then_limbus(bgr, pupil, tag)
+            result.extra.update(diagnostics)
+            return result
         if limbus is None:
-            return SegResult(None, None, method=tag)
+            return SegResult(None, None, method=tag, extra=diagnostics)
         g = cv2.GaussianBlur(prepare(bgr, "red", False, True)[0], (0, 0), 1.0).astype(np.float32)
         lat = np.concatenate([np.linspace(-35, 45, self.n_rays // 2),
                               np.linspace(135, 215, self.n_rays // 2)]) * np.pi / 180
@@ -145,7 +175,7 @@ class HybridSeg(_OnnxBase):
             pupil = self._refine(g, pupil, np.linspace(-50, 230, self.n_rays) * np.pi / 180)
         iris_mask = ((lab == 1) & (limbus.to_mask(lab.shape) > 0) & (pupil.to_mask(lab.shape) == 0))
         return SegResult(pupil, limbus, iris_mask.astype(np.uint8),
-                         pupil.to_mask(lab.shape), tag)
+                         pupil.to_mask(lab.shape), tag, diagnostics)
 
 
 def _pupil_then_limbus_impl(self, bgr, pupil, tag):
@@ -185,8 +215,8 @@ class MediaPipeIris:
             from ai_edge_litert.interpreter import Interpreter
         except ImportError:  # pragma: no cover
             from tflite_runtime.interpreter import Interpreter  # type: ignore
-        p = MODELS / "pretrained" / "iris_landmark.tflite"
-        self.it = Interpreter(model_path=str(p), num_threads=1)
+        self.model_path = MODELS / "pretrained" / "iris_landmark.tflite"
+        self.it = Interpreter(model_path=str(self.model_path), num_threads=1)
         self.it.allocate_tensors()
         self.inp = self.it.get_input_details()[0]["index"]
         self.outs = {o["name"]: o["index"] for o in self.it.get_output_details()}
@@ -206,6 +236,7 @@ class MediaPipeIris:
     def __call__(self, bgr: np.ndarray) -> SegResult:
         from .classical import LIMBUS_ANGLES, PUPIL_ANGLES, _grid, _ido_search
         tag = f"mediapipe[k={self.k}]"
+        diagnostics = {"model_name": self.model_path.stem, "model_input_resolution": [64, 64]}
         h, w = bgr.shape[:2]
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         g, clean, spec = prepare(bgr, "red", False, True)
@@ -232,7 +263,7 @@ class MediaPipeIris:
             (lx, ly, lR), _, _ = _resolve_pair(gs, *best, rmax, 0.12, 0.75)
             best = (lx / s, ly / s, lR / s)
         if best is None:
-            return SegResult(None, None, method=tag)
+            return SegResult(None, None, method=tag, extra=diagnostics)
         cx, cy, r = best
         limbus = Ellipse.circle(cx, cy, r)
         # pupil: classical search inside the limbus
@@ -240,10 +271,10 @@ class MediaPipeIris:
         c = _grid(cx * s - 0.2 * R, cx * s + 0.2 * R, cy * s - 0.2 * R, cy * s + 0.2 * R, max(1.0, R / 20))
         radii = np.arange(max(2.0, 0.12 * R), 0.75 * R, 1.0, dtype=np.float32)
         if len(radii) < 4:
-            return SegResult(None, None, method=tag)
+            return SegResult(None, None, method=tag, extra=diagnostics)
         (px, py), pr, _ = _ido_search(gs, c, radii, PUPIL_ANGLES, 1.0)
         pupil = Ellipse.circle(px / s, py / s, pr / s)
-        res = finalize(clean, pupil, limbus, spec, tag, self.occl, self.occl_k)
+        res = finalize(clean, pupil, limbus, spec, tag, self.occl, self.occl_k, **diagnostics)
         if self.lid_mask and res.ok and eye is not None:
             # first 16 contour points = eye opening (lower 9 + upper 7) in MediaPipe order
             poly = np.round(eye[:16]).astype(np.int32)
@@ -265,20 +296,34 @@ class AutoSeg:
     def __init__(self, model: str = "seg_small_160.onnx", rmax_frac: float = 0.6,
                  closeup_frac: float = 0.40, threads: int = 1):
         from .classical import Daugman
-        self.learned = OnnxSeg(model=model, threads=threads)
+        self.learned = None
+        self.model_error = None
+        try:
+            self.learned = OnnxSeg(model=model, threads=threads)
+        except Exception as exc:
+            self.model_error = f"{type(exc).__name__}: {exc}"
         self.classical = Daugman(channel="red", clahe=True, inpaint=True, rmax_frac=rmax_frac)
         self.closeup_frac = closeup_frac
         self.name = "auto"
 
     def __call__(self, bgr: np.ndarray) -> SegResult:
-        b = self.classical(bgr)
+        return self.run_cached(bgr, {})
+
+    def run_cached(self, bgr: np.ndarray, cache: dict) -> SegResult:
+        b = self.classical.run_cached(bgr, cache)
         frac = b.iris.r / min(bgr.shape[:2]) if b.ok else 0.0
         if b.ok and frac >= self.closeup_frac:
-            r = b
+            r, route = b, "close_up_classical"
+        elif self.learned is None:
+            r, route = b, "learned_unavailable_classical_fallback"
         else:
-            r = self.learned(bgr)
-            if not r.ok:
-                r = b
+            learned = self.learned.run_cached(bgr, cache)
+            if learned.ok:
+                r, route = learned, "learned"
+            else:
+                r, route = b, "learned_failed_classical_fallback"
         r.method = f"auto->{r.method}"
-        r.extra = {**r.extra, "closeup_frac": round(frac, 3)}
+        r.extra = {**r.extra, "closeup_frac": round(frac, 3), "routing": route}
+        if self.model_error is not None:
+            r.extra["model_error"] = self.model_error
         return r

@@ -1,0 +1,18 @@
+# Small, reproducible research grid for the example report.
+research:
+  - stage: segmentation
+    name: daugman
+    params: {channel: red, clahe: true, inpaint: true, rmax_frac: 0.6}
+  - stage: quality
+    name: calibrated_rules
+  - stage: color
+    name: thresholds
+    grid: {uncertain_margin: [0.0, 0.15]}
+  - stage: contraction_furrow
+    name: gabor
+    params: {strict: true}
+    grid: {k: [3.5, 4.0]}
+  - stage: end_to_end
+    name: thresholds_color_variant
+    params:
+      color: {model_path: null}

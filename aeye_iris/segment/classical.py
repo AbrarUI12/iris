@@ -41,17 +41,27 @@ class _Base:
                 f"{'+inp' if self.inpaint else ''}{'+occ' if self.occl else ''}]")
 
     def __call__(self, bgr: np.ndarray) -> SegResult:
-        g_full, clean, spec = prepare(bgr, self.channel, self.clahe, self.inpaint)
-        g, s = resize_max(g_full, self.work_size)
-        g = cv2.GaussianBlur(g, (0, 0), 1.0).astype(np.float32)
+        return self.run_cached(bgr, {})
+
+    def run_cached(self, bgr: np.ndarray, cache: dict) -> SegResult:
+        key = ("classical", self.channel, self.clahe, self.inpaint)
+        if key not in cache:
+            cache[key] = prepare(bgr, self.channel, self.clahe, self.inpaint)
+        g_full, clean, spec = cache[key]
+        working_key = (*key, self.work_size)
+        if working_key not in cache:
+            g, s = resize_max(g_full, self.work_size)
+            cache[working_key] = cv2.GaussianBlur(g, (0, 0), 1.0).astype(np.float32), s
+        g, s = cache[working_key]
+        diagnostics = {"working_resolution": [g.shape[1], g.shape[0]]}
         try:
             limbus, pupil = self.locate(g)
         except Exception as e:  # pragma: no cover - defensive
-            return SegResult(None, None, method=self.tag(), extra={"error": repr(e)})
+            return SegResult(None, None, method=self.tag(), extra={**diagnostics, "error": repr(e)})
         if limbus is None or pupil is None:
-            return SegResult(None, None, method=self.tag())
+            return SegResult(None, None, method=self.tag(), extra=diagnostics)
         return finalize(clean, pupil.scaled(1 / s), limbus.scaled(1 / s), spec, self.tag(),
-                        self.occl, self.occl_k)
+                        self.occl, self.occl_k, **diagnostics)
 
     def r_range(self, g: np.ndarray) -> tuple[float, float]:
         m = min(g.shape[:2])

@@ -1,4 +1,5 @@
 # Default pipeline = benchmark winner (see results/BENCHMARK.md)
+execution: {mode: production, save_intermediates: false}
 segmentation:
   name: auto                       # Daugman for iris-filling close-ups, learned small_160 otherwise
   params: {model: seg_small_160.onnx, closeup_frac: 0.40, rmax_frac: 0.6}

@@ -6,7 +6,7 @@ from enum import Enum
 from typing import Literal, Optional
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
 
 from .geometry import Ellipse
 
@@ -50,6 +50,7 @@ class NormalizedIris:
     map_x: np.ndarray
     map_y: np.ndarray
     eye_side: str = "right"
+    _lab_cache: tuple[np.ndarray, np.ndarray] | None = field(default=None, init=False, repr=False, compare=False)
 
 
 # ----------------------------------------------------------------------------- external
@@ -114,6 +115,7 @@ class EyeObservation(BaseModel):
     color: Optional[ColorOut] = None
     markings: list[MarkingOut] = []
     timings_ms: dict[str, float] = {}
+    _details: dict = PrivateAttr(default_factory=dict)
 
 
 class ScanObservation(BaseModel):
@@ -126,3 +128,4 @@ class ScanObservation(BaseModel):
         "Descriptive image observations only. Iris colour, zone and marking outputs are "
         "appearance/geometry measurements and are not validated indicators of health."
     )
+    _metadata: dict = PrivateAttr(default_factory=dict)

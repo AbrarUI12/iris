@@ -33,6 +33,20 @@ python -m aeye_iris.pipeline --left left.jpg --right right.jpg --out runs/scan1
 pytest -q
 ```
 
+The default `observation.json` uses [Schema V2](docs/JSON_SCHEMA_V2.md). It starts with the selected
+results, followed by per-eye measurements, configuration, timings, and warnings. Use
+`--schema-version 1` while migrating a reader that expects the legacy `eyes` array.
+
+```bash
+python -m aeye_iris.pipeline --pairs runs/photos --out runs/results
+python -m aeye_iris.pipeline --left left.jpg --out runs/debug --mode debug --stage segmentation --save-intermediates
+python -m aeye_iris.pipeline --left left.jpg --right right.jpg --out runs/research --mode research --experiments docs/examples/experiment_grid.yaml
+```
+
+For batch scans, put `left.jpg` and `right.jpg` in a folder for each pair, such as
+`runs/photos/pair-01`. Each pair writes to its own subfolder in `runs/results`. JPG and PNG can
+be mixed. [The laptop setup guide](docs/SETUP_LAPTOP.md) has the folder layout.
+
 ## Layout
 
 | Path | What |

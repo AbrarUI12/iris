@@ -54,24 +54,25 @@ class ZoneMap:
         return self.labels.get(eye, {}).get(str(sector), {}).get(ring)
 
     # ---------------------------------------------------------------- overlay
-    def draw(self, bgr: np.ndarray, pupil: Ellipse, iris: Ellipse, color=(0, 255, 255)) -> np.ndarray:
-        from .normalize import polar_maps
+    def draw(self, bgr: np.ndarray, pupil: Ellipse, iris: Ellipse, color=(0, 255, 255), *,
+             mirror: bool = False) -> np.ndarray:
         v = bgr.copy()
         n_t = 360
+        direction = -1 if mirror else 1
+        angles = direction * np.arange(n_t) / n_t * 2 * np.pi - np.pi / 2
+        px, py = pupil.point_at(angles)
+        ix, iy = iris.point_at(angles)
         for edge in self.ring_edges:
-            mx, my = polar_maps(pupil, iris, 1, n_t)
             rho = edge
-            px, py = pupil.point_at(np.arange(n_t) / n_t * 2 * np.pi - np.pi / 2)
-            ix, iy = iris.point_at(np.arange(n_t) / n_t * 2 * np.pi - np.pi / 2)
             pts = np.stack([(1 - rho) * px + rho * ix, (1 - rho) * py + rho * iy], 1)
             cv2.polylines(v, [np.round(pts).astype(np.int32)], True, color, 1, cv2.LINE_AA)
         for k in range(12):
-            phi = (k + 0.5) / 12 * 2 * np.pi - np.pi / 2  # sector boundaries at half hours
+            phi = direction * (k + 0.5) / 12 * 2 * np.pi - np.pi / 2  # sector boundaries at half hours
             p0 = pupil.point_at(np.array([phi]))
             p1 = iris.point_at(np.array([phi]))
             cv2.line(v, (int(p0[0][0]), int(p0[1][0])), (int(p1[0][0]), int(p1[1][0])), color, 1, cv2.LINE_AA)
         for k in range(1, 13):
-            phi = k / 12 * 2 * np.pi - np.pi / 2
+            phi = direction * k / 12 * 2 * np.pi - np.pi / 2
             x, y = iris.point_at(np.array([phi]))
             x = iris.cx + (x[0] - iris.cx) * 1.12
             y = iris.cy + (y[0] - iris.cy) * 1.12

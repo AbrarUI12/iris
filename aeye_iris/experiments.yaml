@@ -1,0 +1,53 @@
+# Stage-level comparisons. Production never loads this file.
+debug:
+  - {stage: segmentation, name: daugman, params: {channel: red, clahe: true, inpaint: true, rmax_frac: 0.6}}
+  - {stage: quality, name: rules}
+  - {stage: color, name: thresholds}
+  - {stage: contraction_furrow, name: gabor, params: {k: 4.0, strict: true}}
+
+research:
+  - {stage: segmentation, name: auto, params: {model: seg_small_160.onnx, closeup_frac: 0.40, rmax_frac: 0.6}}
+  - {stage: segmentation, name: daugman, grid: &classical {channel: [gray, red, v], clahe: [false, true], inpaint: [false, true]}}
+  - {stage: segmentation, name: hough, grid: *classical}
+  - {stage: segmentation, name: raycast, grid: *classical}
+  - {stage: segmentation, name: daugman, params: {channel: red, clahe: true, inpaint: true, rmax_frac: 0.6}}
+  - {stage: segmentation, name: hough, params: {channel: red, clahe: true, inpaint: true, rmax_frac: 0.6}}
+  - {stage: segmentation, name: raycast, params: {channel: red, clahe: true, inpaint: true, rmax_frac: 0.6}}
+  - {stage: segmentation, name: daugman, params: {channel: red, inpaint: true},
+     grid: &occlusion {occl: [false, true], occl_k: [2.0, 3.0, 4.0]}}
+  - {stage: segmentation, name: raycast, params: {channel: red, inpaint: true}, grid: *occlusion}
+  - stage: segmentation
+    name: onnx
+    grid:
+      model: [seg_small_160.onnx, seg_small_224.onnx, seg_small_320.onnx, seg_large_224.onnx,
+              seg_small_160_int8.onnx, seg_small_224_int8.onnx, seg_small_320_int8.onnx,
+              seg_large_224_int8.onnx, seg_small_160_st.onnx]
+  - stage: segmentation
+    name: hybrid
+    grid: {model: [seg_small_160.onnx, seg_small_224_int8.onnx, seg_small_224.onnx, seg_large_224.onnx]}
+  - stage: segmentation
+    name: hybrid
+    params: {limbus: search}
+    grid: {model: [seg_small_224.onnx, seg_small_224_int8.onnx]}
+  - {stage: segmentation, name: mediapipe, grid: {lid_mask: [true, false]}}
+  - {stage: quality, name: rules}
+  - {stage: quality, name: calibrated_rules}
+  - {stage: quality, name: logistic}
+  - {stage: color, name: thresholds, grid: &color_margins {uncertain_margin: [0.0, 0.1, 0.15, 0.2]}}
+  - {stage: color, name: logistic, grid: *color_margins}
+  - {stage: color, name: knn}
+  - {stage: normalization, name: rubber_sheet, params: {n_r: 32, n_t: 256}}
+  - {stage: normalization, name: rubber_sheet, params: {n_r: 64, n_t: 512}}
+  - {stage: dark_pigmentation, name: deltaE, grid: &mark_grid {k: [2.0, 2.5, 3.0, 3.5, 4.0], strict: [false, true]}}
+  - {stage: dark_pigmentation, name: bgsub, grid: *mark_grid}
+  - {stage: dark_pigmentation, name: mser, grid: *mark_grid}
+  - {stage: white_marking, name: deltaL, grid: *mark_grid}
+  - {stage: white_marking, name: tophat, grid: *mark_grid}
+  - {stage: lacuna, name: dog, grid: *mark_grid}
+  - {stage: lacuna, name: blackhat, grid: *mark_grid}
+  - {stage: contraction_furrow, name: ridge, grid: *mark_grid}
+  - {stage: contraction_furrow, name: gabor, grid: *mark_grid}
+  - {stage: collarette, name: gradient}
+  - {stage: collarette, name: texture}
+  - {stage: fibre_type, name: structure_tensor}
+  - {stage: fibre_type, name: gabor}
